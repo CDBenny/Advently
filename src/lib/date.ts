@@ -46,10 +46,10 @@ export function daysUntilStart(start: string, today: string): number {
   return Math.max(0, daysBetween(today, start));
 }
 
-// Default start for a new calendar: 1 December of this year if it is still
-// ahead, otherwise today (the gift can start any day).
+// Default start for a new calendar: 1 December of the current season, so
+// door n always matches December n and the doors already passed are open.
+// After Christmas Eve the next December is the sensible default.
 export function defaultStart(today: string): string {
   const y = Number(today.slice(0, 4));
-  const dec1 = `${y}-12-01`;
-  return today <= dec1 ? dec1 : today;
+  return today > `${y}-12-24` ? `${y + 1}-12-01` : `${y}-12-01`;
 }
