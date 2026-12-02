@@ -9,16 +9,68 @@ export interface Day {
   code?: string; // coupon code
 }
 
+// What a visitor gets for a door that has not opened yet.
+export interface LockedDay {
+  n: number;
+  locked: true;
+}
+
 export type ThemeId = "clasic" | "polar" | "aur" | "padure" | "zapada";
 
+// A calendar as the owner edits it. `start` is the day the first door opens
+// (YYYY-MM-DD) in the calendar's time zone `tz`; door n opens start + n - 1.
 export interface Calendar {
-  v: 1;
+  id: string;
+  slug: string;
   title: string;
   to: string; // recipient
   from: string; // creator
   theme: ThemeId;
-  year: number;
+  start: string;
+  tz: string;
   days: Day[];
+}
+
+// A calendar as the public page sees it, straight from public_calendar().
+export interface PublicCalendar {
+  id: string;
+  slug: string;
+  title: string;
+  to: string;
+  from: string;
+  theme: ThemeId;
+  start: string;
+  tz: string;
+  today: string; // server's idea of today in the calendar's time zone
+  owner: boolean; // true when the viewer is the calendar's owner
+  days: (Day | LockedDay)[];
+}
+
+export function isLocked(d: Day | LockedDay): d is LockedDay {
+  return "locked" in d && d.locked === true;
+}
+
+// Database row <-> app shape.
+export interface CalendarRow {
+  id: string;
+  slug: string;
+  title: string;
+  to_name: string;
+  from_name: string;
+  theme: ThemeId;
+  start_date: string;
+  tz: string;
+  days: Day[];
+  created_at: string;
+  updated_at: string;
+}
+
+export function fromRow(r: CalendarRow): Calendar {
+  return { id: r.id, slug: r.slug, title: r.title, to: r.to_name, from: r.from_name, theme: r.theme, start: r.start_date, tz: r.tz, days: r.days };
+}
+
+export function toRow(c: Calendar): Partial<CalendarRow> {
+  return { title: c.title, to_name: c.to, from_name: c.from, theme: c.theme, start_date: c.start, tz: c.tz, days: c.days };
 }
 
 export const THEMES: Record<ThemeId, { name: string; vars: Record<string, string> }> = {
@@ -96,16 +148,8 @@ export const KIND_ICON: Record<DayKind, string> = {
   coupon: "🎟️",
 };
 
-export function emptyCalendar(title: string): Calendar {
-  return {
-    v: 1,
-    title,
-    to: "",
-    from: "",
-    theme: "clasic",
-    year: 2026,
-    days: Array.from({ length: 24 }, (_, i) => ({ n: i + 1, kind: "text" as DayKind })),
-  };
+export function emptyDays(): Day[] {
+  return Array.from({ length: 24 }, (_, i) => ({ n: i + 1, kind: "text" as DayKind }));
 }
 
 // The demo texts come from the active language's dictionary.
@@ -123,11 +167,8 @@ export interface DemoText {
   d5: string;
 }
 
-export function demoCalendar(t: DemoText): Calendar {
-  const c = emptyCalendar(t.title);
-  c.to = t.to;
-  c.from = t.from;
-  c.theme = "polar";
+// A sample calendar for the landing page, shown as if it were day 8.
+export function demoCalendar(t: DemoText, start: string, today: string): PublicCalendar {
   const fill: Partial<Day>[] = [
     { kind: "text", title: t.d1t, body: t.d1 },
     { kind: "image", title: t.d2t, url: "https://images.unsplash.com/photo-1482517967863-00e15c9b44be?w=1200" },
@@ -135,6 +176,6 @@ export function demoCalendar(t: DemoText): Calendar {
     { kind: "video", title: t.d4t, url: "https://www.youtube.com/watch?v=aAkMkVFwAoo" },
     { kind: "text", title: t.d5t, body: t.d5 },
   ];
-  c.days = c.days.map((d, i) => ({ ...d, ...fill[i % fill.length], n: d.n }));
-  return c;
+  const days = emptyDays().map((d, i) => (i < 8 ? { ...d, ...fill[i % fill.length], n: d.n } : { n: d.n, locked: true as const }));
+  return { id: "demo", slug: "demo", title: t.title, to: t.to, from: t.from, theme: "polar", start, tz: "Europe/Bucharest", today, owner: false, days };
 }

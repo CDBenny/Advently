@@ -1,53 +1,68 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useI18n } from "@/i18n/context";
-import { emptyCalendar, KIND_ICON, THEMES, type Calendar, type Day, type DayKind, type ThemeId } from "@/lib/types";
-import { shareUrl } from "@/lib/codec";
+import { createClient } from "@/lib/supabase/client";
+import { addDays } from "@/lib/date";
+import { KIND_ICON, THEMES, toRow, type Calendar, type Day, type DayKind, type ThemeId } from "@/lib/types";
 
-const DRAFT_KEY = "advent:draft";
 const KINDS: DayKind[] = ["text", "image", "video", "coupon"];
 
 function isFilled(d: Day) {
   return Boolean(d.title || d.body || d.url || d.code);
 }
 
-export default function CreatePage() {
-  const { locale, d, fill } = useI18n();
+type SaveState = "idle" | "saving" | "saved" | "error" | "tooLong";
+
+// Edits are saved to the database about a second after the last keystroke.
+export default function Editor({ initial }: { initial: Calendar }) {
+  const { locale, d, fill, fmtDate } = useI18n();
   const e = d.editor;
-  const [cal, setCal] = useState<Calendar>(() => emptyCalendar(e.defaultTitle));
+  const [cal, setCal] = useState<Calendar>(initial);
   const [selected, setSelected] = useState(1);
   const [copied, setCopied] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-  const [confirmReset, setConfirmReset] = useState(false);
+  const [save, setSave] = useState<SaveState>("idle");
+  const dirty = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Draft lives in the browser until we have accounts.
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(DRAFT_KEY);
-      if (raw) setCal(JSON.parse(raw));
-    } catch {}
-    setLoaded(true);
-  }, []);
+    if (!dirty.current) return;
+    if (timer.current) clearTimeout(timer.current);
+    setSave("saving");
+    timer.current = setTimeout(async () => {
+      const { error } = await createClient().from("calendars").update(toRow(cal)).eq("id", cal.id);
+      if (error) setSave(error.code === "23514" ? "tooLong" : "error");
+      else setSave("saved");
+    }, 900);
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, [cal]);
+
+  // Warn before leaving with an unsaved change.
   useEffect(() => {
-    if (!loaded) return;
-    try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(cal));
-    } catch {}
-  }, [cal, loaded]);
+    const onLeave = (ev: BeforeUnloadEvent) => {
+      if (save === "saving") ev.preventDefault();
+    };
+    window.addEventListener("beforeunload", onLeave);
+    return () => window.removeEventListener("beforeunload", onLeave);
+  }, [save]);
+
+  function update(p: Partial<Calendar>) {
+    dirty.current = true;
+    setCal((c) => ({ ...c, ...p }));
+  }
+
+  function patchDay(p: Partial<Day>) {
+    dirty.current = true;
+    setCal((c) => ({ ...c, days: c.days.map((x) => (x.n === selected ? { ...x, ...p } : x)) }));
+  }
 
   const day = cal.days[selected - 1];
   const filled = cal.days.filter(isFilled).length;
-  const link = useMemo(
-    () => (typeof window === "undefined" ? "" : shareUrl(cal, window.location.origin, locale)),
-    [cal, locale],
-  );
-
-  function patchDay(p: Partial<Day>) {
-    setCal((c) => ({ ...c, days: c.days.map((x) => (x.n === selected ? { ...x, ...p } : x)) }));
-  }
+  const link = useMemo(() => (typeof window === "undefined" ? "" : `${window.location.origin}/${locale}/c/${cal.slug}`), [cal.slug, locale]);
 
   async function copy() {
     try {
@@ -57,29 +72,22 @@ export default function CreatePage() {
     } catch {}
   }
 
-  function reset() {
-    if (!confirmReset) {
-      setConfirmReset(true);
-      setTimeout(() => setConfirmReset(false), 4000);
-      return;
-    }
-    setCal(emptyCalendar(e.defaultTitle));
-    setConfirmReset(false);
-  }
+  const status =
+    save === "saving" ? e.saving : save === "saved" ? e.saved : save === "error" ? e.saveError : save === "tooLong" ? e.tooLong : "";
 
   return (
     <div className="themed" style={THEMES[cal.theme].vars as React.CSSProperties}>
       <main className="mx-auto max-w-5xl px-4 py-8">
         <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <Link href={`/${locale}`} className="text-sm opacity-70 hover:opacity-100">
-            {d.nav.back}
+          <Link href={`/${locale}/dashboard`} className="text-sm opacity-70 hover:opacity-100">
+            ← {d.nav.myCalendars}
           </Link>
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <LanguageSwitcher />
             <span className="opacity-70">{fill(e.filled, { n: filled })}</span>
-            <button onClick={reset} className="btn-ghost" aria-live="polite">
-              {confirmReset ? e.resetConfirm : e.reset}
-            </button>
+            <span role="status" aria-live="polite" className={save === "error" || save === "tooLong" ? "font-semibold" : "opacity-70"}>
+              {status}
+            </span>
           </div>
         </header>
 
@@ -91,15 +99,20 @@ export default function CreatePage() {
             <div className="panel grid gap-3 sm:grid-cols-2">
               <label className="field sm:col-span-2">
                 {e.calTitle}
-                <input id="cal-title" value={cal.title} onChange={(ev) => setCal({ ...cal, title: ev.target.value })} />
+                <input id="cal-title" maxLength={80} value={cal.title} onChange={(ev) => update({ title: ev.target.value })} />
               </label>
               <label className="field">
                 {e.forWhom}
-                <input id="cal-to" placeholder={d.demo.to} value={cal.to} onChange={(ev) => setCal({ ...cal, to: ev.target.value })} />
+                <input id="cal-to" maxLength={60} placeholder={d.demo.to} value={cal.to} onChange={(ev) => update({ to: ev.target.value })} />
               </label>
               <label className="field">
                 {e.fromWhom}
-                <input id="cal-from" placeholder={d.demo.from} value={cal.from} onChange={(ev) => setCal({ ...cal, from: ev.target.value })} />
+                <input id="cal-from" maxLength={60} placeholder={d.demo.from} value={cal.from} onChange={(ev) => update({ from: ev.target.value })} />
+              </label>
+              <label className="field sm:col-span-2">
+                {e.startDate}
+                <input id="cal-start" type="date" value={cal.start} onChange={(ev) => ev.target.value && update({ start: ev.target.value })} />
+                <span className="text-xs opacity-60">{fill(e.startNote, { n: 24, date: fmtDate(addDays(cal.start, 23)) })}</span>
               </label>
               <div className="field sm:col-span-2">
                 {e.theme}
@@ -107,7 +120,7 @@ export default function CreatePage() {
                   {(Object.keys(THEMES) as ThemeId[]).map((t) => (
                     <button
                       key={t}
-                      onClick={() => setCal({ ...cal, theme: t })}
+                      onClick={() => update({ theme: t })}
                       className={`btn-ghost flex items-center gap-2 ${cal.theme === t ? "ring-2" : ""}`}
                       style={{ ["--tw-ring-color" as string]: "var(--accent)" }}
                     >
@@ -144,7 +157,10 @@ export default function CreatePage() {
           <section className="flex flex-col gap-4">
             <div className="panel flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <h2 className="display text-xl">{fill(e.dayAria, { n: selected })}</h2>
+                <div>
+                  <h2 className="display text-xl">{fill(e.dayAria, { n: selected })}</h2>
+                  <p className="text-xs opacity-60">{fmtDate(addDays(cal.start, selected - 1))}</p>
+                </div>
                 <div className="flex gap-1">
                   <button className="btn-ghost" onClick={() => setSelected(Math.max(1, selected - 1))} disabled={selected === 1}>
                     ‹
@@ -173,32 +189,31 @@ export default function CreatePage() {
 
               <label className="field">
                 {e.dayTitle}
-                <input id="day-title" placeholder={e.dayTitlePh} value={day.title ?? ""} onChange={(ev) => patchDay({ title: ev.target.value })} />
+                <input id="day-title" maxLength={120} placeholder={e.dayTitlePh} value={day.title ?? ""} onChange={(ev) => patchDay({ title: ev.target.value })} />
               </label>
 
               {day.kind === "image" && (
                 <label className="field">
                   {e.imageUrl}
-                  <input id="day-url" placeholder="https://..." value={day.url ?? ""} onChange={(ev) => patchDay({ url: ev.target.value })} />
-                  <span className="text-xs opacity-60">{e.imageNote}</span>
+                  <input id="day-url" maxLength={600} placeholder="https://..." value={day.url ?? ""} onChange={(ev) => patchDay({ url: ev.target.value })} />
                 </label>
               )}
               {day.kind === "video" && (
                 <label className="field">
                   {e.videoUrl}
-                  <input id="day-url" placeholder="https://youtube.com/watch?v=..." value={day.url ?? ""} onChange={(ev) => patchDay({ url: ev.target.value })} />
+                  <input id="day-url" maxLength={600} placeholder="https://youtube.com/watch?v=..." value={day.url ?? ""} onChange={(ev) => patchDay({ url: ev.target.value })} />
                 </label>
               )}
               {day.kind === "coupon" && (
                 <label className="field">
                   {e.code}
-                  <input id="day-code" placeholder="CIOCO-03" value={day.code ?? ""} onChange={(ev) => patchDay({ code: ev.target.value })} />
+                  <input id="day-code" maxLength={60} placeholder="CIOCO-03" value={day.code ?? ""} onChange={(ev) => patchDay({ code: ev.target.value })} />
                 </label>
               )}
 
               <label className="field">
                 {e.message}
-                <textarea id="day-body" rows={4} placeholder={e.messagePh} value={day.body ?? ""} onChange={(ev) => patchDay({ body: ev.target.value })} />
+                <textarea id="day-body" rows={4} maxLength={3000} placeholder={e.messagePh} value={day.body ?? ""} onChange={(ev) => patchDay({ body: ev.target.value })} />
               </label>
             </div>
 
