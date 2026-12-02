@@ -69,7 +69,8 @@ const it: Dict = {
   door: { aria: "Porticina {n}", locked: ", chiusa", hint: "La porticina {n} si apre il {date}" },
   modal: { close: "Chiudi", surprise: "Sorpresa", openVideo: "Apri il video", code: "Codice", empty: "Per questo giorno non c'è ancora nulla." },
   demo: {
-    title: "Avvento per Anna",
+    title: "Avvento per {name}",
+    names: ["Anna","Giulia","Sara","Chiara","Luca","Marco"],
     to: "Anna",
     from: "Danny",
     d1t: "Benvenuta!",

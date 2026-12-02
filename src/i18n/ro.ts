@@ -68,7 +68,8 @@ const ro = {
   door: { aria: "Ușița {n}", locked: ", încuiată", hint: "Ușița {n} se deschide pe {date}" },
   modal: { close: "Închide", surprise: "Surpriză", openVideo: "Deschide videoul", code: "Cod", empty: "Această zi nu are încă nimic în ea." },
   demo: {
-    title: "Advent pentru Ana",
+    title: "Advent pentru {name}",
+    names: ["Ana","Maria","Ioana","Elena","Andrei","Mihai"],
     to: "Ana",
     from: "Danny",
     d1t: "Bun venit!",
