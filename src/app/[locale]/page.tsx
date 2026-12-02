@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import Snow from "@/components/Snow";
+import AboutDialog from "@/components/AboutDialog";
 import SiteFooter from "@/components/SiteFooter";
 import { fill } from "@/i18n";
 import { OPERATOR } from "@/legal/operator";
@@ -100,10 +101,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         ))}
       </ul>
 
-      <section className="panel relative z-10 mx-auto mt-10 max-w-2xl text-center">
-        <h2 className="display mb-2 text-xl">{d.about.title}</h2>
-        <p className="text-sm opacity-85">{fill(d.about.text, { sponsor: OPERATOR.sponsor.name })}</p>
-      </section>
+      <div className="relative z-10 mt-10 text-center">
+        <AboutDialog label={`💛 ${fill(d.about.madeBy, { sponsor: OPERATOR.sponsor.name })} · ${d.about.title}`} className="btn-ghost text-sm" />
+      </div>
       <SiteFooter />
     </main>
   );

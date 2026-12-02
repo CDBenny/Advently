@@ -115,6 +115,7 @@ const pl: Dict = {
   },
   legal: {label: "Informacje prawne", terms: "Regulamin", privacy: "Prywatność", imprint: "Kontakt" },
   about: {
+    cta: "Odwiedź Zelna →",
     madeBy: "Projekt {sponsor}",
     title: "Dlaczego istnieje Advently",
     text: "Advently to projekt stworzony i finansowany przez {sponsor}, aby uczynić święta lepszymi dla tych, których może nie stać na drogie prezenty, ale mają komuś coś dobrego do powiedzenia. Dwadzieścia cztery dobre słowa mogą rozjaśnić czyjś dzień. Dlatego usługa jest bezpłatna.",

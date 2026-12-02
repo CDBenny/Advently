@@ -115,6 +115,7 @@ const fr: Dict = {
   },
   legal: {label: "Informations légales", terms: "Conditions", privacy: "Confidentialité", imprint: "Mentions légales" },
   about: {
+    cta: "Découvrir Zelna →",
     madeBy: "Un projet de {sponsor}",
     title: "Pourquoi Advently existe",
     text: "Advently est un projet créé et financé par {sponsor} pour rendre Noël un peu plus beau à ceux qui ne peuvent peut-être pas offrir de cadeaux coûteux, mais qui ont quelque chose de bon à dire. Vingt-quatre mots gentils peuvent illuminer la journée de quelqu'un. C'est pourquoi le service est gratuit.",

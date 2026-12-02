@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 // Turns a URL inside a paragraph into a link.
 function withLinks(text: string) {
-  const parts = text.split(/(https?:\/\/[^\s]+)/);
+  const parts = text.split(/(https?:\/\/[^\s)]*[^\s).,])/);
   return parts.map((p, i) =>
     /^https?:\/\//.test(p) ? (
       <a key={i} href={p} className="underline" target="_blank" rel="noreferrer">
