@@ -113,6 +113,11 @@ const ro = {
     filled: "{n}/24",
   },
   legal: {label: "Informații legale", terms: "Termeni", privacy: "Confidențialitate", imprint: "Impressum / Contact" },
+  about: {
+    madeBy: "Un proiect realizat de {sponsor}",
+    title: "De ce există Advently",
+    text: "Advently este un proiect realizat și finanțat de {sponsor}, ca să facă Crăciunul mai bun pentru cei care poate nu își permit cadouri scumpe, dar au ceva frumos de spus. Douăzeci și patru de cuvinte bune pot face ziua cuiva mai bună. De aceea serviciul este gratuit.",
+  },
 };
 
 export type Dict = typeof ro;

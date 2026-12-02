@@ -4,6 +4,8 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import Snow from "@/components/Snow";
 import SiteFooter from "@/components/SiteFooter";
+import { fill } from "@/i18n";
+import { OPERATOR } from "@/legal/operator";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { getDict } from "@/i18n";
 import { isLocale } from "@/i18n/locales";
@@ -97,6 +99,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </li>
         ))}
       </ul>
+
+      <section className="panel relative z-10 mx-auto mt-10 max-w-2xl text-center">
+        <h2 className="display mb-2 text-xl">{d.about.title}</h2>
+        <p className="text-sm opacity-85">{fill(d.about.text, { sponsor: OPERATOR.sponsor.name })}</p>
+      </section>
       <SiteFooter />
     </main>
   );

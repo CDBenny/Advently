@@ -42,6 +42,9 @@ const ro: Pack = {
     title: "Impressum / Contact",
     sections: [
       { h: "Operator", p: ["{name}", "{address}"] },
+      { h: "O projekcie", p: ["Advently to projekt stworzony i finansowany przez Zelna (https://zelna.de), udostępniany bezpłatnie."] },
+      { h: "About the project", p: ["Advently is a project built and funded by Zelna (https://zelna.de), offered free of charge."] },
+      { h: "Despre proiect", p: ["Advently este un proiect realizat și finanțat de Zelna (https://zelna.de), oferit gratuit."] },
       { h: "Contact", p: ["Email: {email}"] },
       { h: "Soluționarea litigiilor", p: ["Platforma europeană de soluționare online a litigiilor: https://ec.europa.eu/consumers/odr. Nu suntem obligați și nu participăm la proceduri de soluționare a litigiilor în fața unei entități de soluționare alternativă."] },
     ],
@@ -112,6 +115,7 @@ const de: Pack = {
     title: "Impressum",
     sections: [
       { h: "Anbieter", p: ["{name}", "{address}"] },
+      { h: "Über das Projekt", p: ["Advently ist ein von Zelna (https://zelna.de) entwickeltes und finanziertes Projekt und wird kostenlos angeboten."] },
       { h: "Kontakt", p: ["E-Mail: {email}"] },
       { h: "Streitbeilegung", p: ["Plattform der EU zur Online-Streitbeilegung: https://ec.europa.eu/consumers/odr. Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen."] },
     ],
@@ -147,6 +151,7 @@ const fr: Pack = {
     title: "Mentions légales / Contact",
     sections: [
       { h: "Éditeur", p: ["{name}", "{address}"] },
+      { h: "À propos du projet", p: ["Advently est un projet créé et financé par Zelna (https://zelna.de), proposé gratuitement."] },
       { h: "Contact", p: ["E-mail : {email}"] },
       { h: "Règlement des litiges", p: ["Plateforme européenne de règlement en ligne des litiges : https://ec.europa.eu/consumers/odr. Nous ne sommes ni tenus ni disposés à participer à une procédure devant un organisme de médiation de la consommation."] },
     ],
@@ -182,6 +187,7 @@ const es: Pack = {
     title: "Aviso legal / Contacto",
     sections: [
       { h: "Titular", p: ["{name}", "{address}"] },
+      { h: "Sobre el proyecto", p: ["Advently es un proyecto creado y financiado por Zelna (https://zelna.de), ofrecido de forma gratuita."] },
       { h: "Contacto", p: ["Correo: {email}"] },
       { h: "Resolución de litigios", p: ["Plataforma europea de resolución de litigios en línea: https://ec.europa.eu/consumers/odr. No estamos obligados ni dispuestos a participar en procedimientos ante una entidad de resolución alternativa."] },
     ],
@@ -217,6 +223,7 @@ const it: Pack = {
     title: "Note legali / Contatti",
     sections: [
       { h: "Gestore", p: ["{name}", "{address}"] },
+      { h: "Sul progetto", p: ["Advently è un progetto realizzato e finanziato da Zelna (https://zelna.de), offerto gratuitamente."] },
       { h: "Contatti", p: ["Email: {email}"] },
       { h: "Risoluzione delle controversie", p: ["Piattaforma europea per la risoluzione online delle controversie: https://ec.europa.eu/consumers/odr. Non siamo tenuti né disposti a partecipare a procedure davanti a un organismo di risoluzione alternativa."] },
     ],

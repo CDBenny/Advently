@@ -1,9 +1,10 @@
 // Who runs Advently. Shown in the imprint, the terms and the privacy policy.
-// TODO: replace the placeholders with the real operator details.
 export const OPERATOR = {
-  name: "Advently (operator de completat)",
-  address: ["Strada Exemplu 1", "000000 Oraș", "România"],
-  email: "contact@advently.app",
+  name: "Cozmuta Daniel",
+  address: ["An der Maisenlach 59", "91126 Rednitzhembach", "Deutschland"],
+  email: "info@zelna.de",
+  // Advently is a Zelna project; linked from the footer and the about section.
+  sponsor: { name: "Zelna", url: "https://zelna.de" },
   // Country whose law governs the terms (used only in the text).
-  country: { ro: "România", en: "Romania", de: "Rumänien", fr: "Roumanie", es: "Rumanía", it: "Romania", pl: "Rumunia" },
+  country: { ro: "Germania", en: "Germany", de: "Deutschland", fr: "Allemagne", es: "Alemania", it: "Germania", pl: "Niemcy" },
 };
