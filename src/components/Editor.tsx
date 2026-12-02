@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import SiteFooter from "@/components/SiteFooter";
 import { useI18n } from "@/i18n/context";
 import { createClient } from "@/lib/supabase/client";
 import { addDays } from "@/lib/date";
@@ -232,6 +233,7 @@ export default function Editor({ initial }: { initial: Calendar }) {
             </div>
           </section>
         </div>
+        <SiteFooter />
       </main>
     </div>
   );

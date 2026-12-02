@@ -3,6 +3,10 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import Snow from "@/components/Snow";
+import AboutDialog from "@/components/AboutDialog";
+import SiteFooter from "@/components/SiteFooter";
+import { fill } from "@/i18n";
+import { OPERATOR } from "@/legal/operator";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { getDict } from "@/i18n";
 import { isLocale } from "@/i18n/locales";
@@ -96,6 +100,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </li>
         ))}
       </ul>
+
+      <div className="relative z-10 mt-10 text-center">
+        <AboutDialog label={`💛 ${fill(d.about.madeBy, { sponsor: OPERATOR.sponsor.name })} · ${d.about.title}`} className="btn-ghost text-sm" />
+      </div>
+      <SiteFooter />
     </main>
   );
 }

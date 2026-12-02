@@ -7,6 +7,7 @@ import CalendarCard from "@/components/CalendarCard";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import NewCalendarButton from "@/components/NewCalendarButton";
 import Snow from "@/components/Snow";
+import SiteFooter from "@/components/SiteFooter";
 import { getDict } from "@/i18n";
 import { isLocale } from "@/i18n/locales";
 import { createClient } from "@/lib/supabase/server";
@@ -72,6 +73,7 @@ export default async function DashboardPage({ params, searchParams }: Props) {
           ))}
         </ul>
       )}
+      <SiteFooter />
     </main>
   );
 }

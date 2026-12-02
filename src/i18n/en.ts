@@ -113,6 +113,13 @@ const en: Dict = {
     limit: "You have reached the limit of 10 calendars.",
     filled: "{n}/24",
   },
+  legal: {label: "Legal", terms: "Terms", privacy: "Privacy", imprint: "Imprint / Contact" },
+  about: {
+    cta: "Visit Zelna →",
+    madeBy: "A project by {sponsor}",
+    title: "Why Advently exists",
+    text: "Advently is a project built and funded by {sponsor} to make Christmas a little better for people who may not afford expensive gifts but have something good to say. Twenty-four kind words can brighten someone's day. That is why the service is free.",
+  },
 };
 
 export default en;

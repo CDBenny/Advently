@@ -113,6 +113,13 @@ const it: Dict = {
     limit: "Hai raggiunto il limite di 10 calendari.",
     filled: "{n}/24",
   },
+  legal: {label: "Informazioni legali", terms: "Termini", privacy: "Privacy", imprint: "Note legali" },
+  about: {
+    cta: "Scopri Zelna →",
+    madeBy: "Un progetto di {sponsor}",
+    title: "Perché esiste Advently",
+    text: "Advently è un progetto realizzato e finanziato da {sponsor} per rendere il Natale un po' più bello a chi forse non può permettersi regali costosi, ma ha qualcosa di buono da dire. Ventiquattro parole gentili possono illuminare la giornata di qualcuno. Per questo il servizio è gratuito.",
+  },
 };
 
 export default it;
