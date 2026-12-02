@@ -154,6 +154,7 @@ export function emptyDays(): Day[] {
 
 // The demo texts come from the active language's dictionary.
 export interface DemoText {
+  names: string[]; // a random one is shown on each load
   title: string;
   to: string;
   from: string;
@@ -168,7 +169,7 @@ export interface DemoText {
 }
 
 // A sample calendar for the landing page, shown as if it were day 8.
-export function demoCalendar(t: DemoText, start: string, today: string): PublicCalendar {
+export function demoCalendar(t: DemoText, start: string, today: string, name: string): PublicCalendar {
   const fill: Partial<Day>[] = [
     { kind: "text", title: t.d1t, body: t.d1 },
     { kind: "image", title: t.d2t, url: "https://images.unsplash.com/photo-1482517967863-00e15c9b44be?w=1200" },
@@ -177,5 +178,5 @@ export function demoCalendar(t: DemoText, start: string, today: string): PublicC
     { kind: "text", title: t.d5t, body: t.d5 },
   ];
   const days = emptyDays().map((d, i) => (i < 8 ? { ...d, ...fill[i % fill.length], n: d.n } : { n: d.n, locked: true as const }));
-  return { id: "demo", slug: "demo", title: t.title, to: t.to, from: t.from, theme: "polar", start, tz: "Europe/Bucharest", today, owner: false, days };
+  return { id: "demo", slug: "demo", title: t.title.replace("{name}", name), to: name, from: t.from, theme: "polar", start, tz: "Europe/Bucharest", today, owner: false, days };
 }

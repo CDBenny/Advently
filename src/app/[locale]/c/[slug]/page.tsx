@@ -17,8 +17,9 @@ async function load(slug: string, today: string | null, locale: "ro" | "en" | "d
     const d = getDict(locale);
     const now = todayIn("Europe/Bucharest");
     const y = Number(now.slice(0, 4));
-    // Shown as if it were the 8th day, whatever the real date.
-    return demoCalendar(d.demo, `${y}-12-01`, `${y}-12-08`);
+    // Shown as if it were the 8th day, whatever the real date, for a different name on each load.
+    const name = d.demo.names[Math.floor(Math.random() * d.demo.names.length)];
+    return demoCalendar(d.demo, `${y}-12-01`, `${y}-12-08`, name);
   }
   const supabase = await createClient();
   const { data } = await supabase.rpc("public_calendar", { p_slug: slug, p_today: today });

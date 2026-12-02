@@ -69,7 +69,8 @@ const es: Dict = {
   door: { aria: "Puerta {n}", locked: ", cerrada", hint: "La puerta {n} se abre el {date}" },
   modal: { close: "Cerrar", surprise: "Sorpresa", openVideo: "Abrir el vídeo", code: "Código", empty: "Este día aún no tiene nada." },
   demo: {
-    title: "Adviento para Ana",
+    title: "Adviento para {name}",
+    names: ["Ana","Lucía","Marta","Sofía","Pablo","Diego"],
     to: "Ana",
     from: "Danny",
     d1t: "¡Bienvenida!",
