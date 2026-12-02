@@ -5,6 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import AuthForm from "@/components/AuthForm";
 import Snow from "@/components/Snow";
+import SiteFooter from "@/components/SiteFooter";
 import { getDict } from "@/i18n";
 import { isLocale } from "@/i18n/locales";
 import { createClient } from "@/lib/supabase/server";
@@ -35,6 +36,7 @@ export default async function LoginPage({ params, searchParams }: Props) {
         <h1 className="display mb-2 mt-4 text-3xl">{d.auth.title}</h1>
         <p className="mb-6 opacity-80">{d.auth.intro}</p>
         <AuthForm next={target} />
+        <SiteFooter />
       </div>
     </main>
   );

@@ -113,6 +113,7 @@ const fr: Dict = {
     limit: "Vous avez atteint la limite de 10 calendriers.",
     filled: "{n}/24",
   },
+  legal: {label: "Informations légales", terms: "Conditions", privacy: "Confidentialité", imprint: "Mentions légales" },
 };
 
 export default fr;

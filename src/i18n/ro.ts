@@ -112,6 +112,7 @@ const ro = {
     limit: "Ai atins limita de 10 calendare.",
     filled: "{n}/24",
   },
+  legal: {label: "Informații legale", terms: "Termeni", privacy: "Confidențialitate", imprint: "Impressum / Contact" },
 };
 
 export type Dict = typeof ro;

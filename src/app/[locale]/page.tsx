@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import Snow from "@/components/Snow";
+import SiteFooter from "@/components/SiteFooter";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { getDict } from "@/i18n";
 import { isLocale } from "@/i18n/locales";
@@ -96,6 +97,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </li>
         ))}
       </ul>
+      <SiteFooter />
     </main>
   );
 }

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Snow from "@/components/Snow";
+import SiteFooter from "@/components/SiteFooter";
 import DoorGrid from "@/components/DoorGrid";
 import DayModal from "@/components/DayModal";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -88,6 +89,7 @@ export default function Viewer({ calendar, simDate }: { calendar: PublicCalendar
           </Link>
           <LanguageSwitcher />
         </footer>
+        <SiteFooter />
       </main>
 
       {activeDay && !isLocked(activeDay) && (
