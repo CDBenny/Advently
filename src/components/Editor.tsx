@@ -7,6 +7,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { useI18n } from "@/i18n/context";
 import { createClient } from "@/lib/supabase/client";
 import { addDays } from "@/lib/date";
+import { removeImage, uploadImage, type UploadError } from "@/lib/upload";
 import { KIND_ICON, THEMES, toRow, type Calendar, type Day, type DayKind, type ThemeId } from "@/lib/types";
 
 const KINDS: DayKind[] = ["text", "image", "video", "coupon"];
@@ -25,6 +26,7 @@ export default function Editor({ initial }: { initial: Calendar }) {
   const [selected, setSelected] = useState(1);
   const [copied, setCopied] = useState(false);
   const [save, setSave] = useState<SaveState>("idle");
+  const [upload, setUpload] = useState<"idle" | "busy" | UploadError>("idle");
   const dirty = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -60,6 +62,20 @@ export default function Editor({ initial }: { initial: Calendar }) {
     dirty.current = true;
     setCal((c) => ({ ...c, days: c.days.map((x) => (x.n === selected ? { ...x, ...p } : x)) }));
   }
+  async function onPickImage(file: File | undefined) {
+    if (!file) return;
+    setUpload("busy");
+    const old = cal.days[selected - 1]?.url;
+    const r = await uploadImage(file, cal.id, selected);
+    if ("error" in r) {
+      setUpload(r.error);
+      return;
+    }
+    patchDay({ url: r.url });
+    setUpload("idle");
+    void removeImage(old);
+  }
+
 
   const day = cal.days[selected - 1];
   const filled = cal.days.filter(isFilled).length;
@@ -194,10 +210,30 @@ export default function Editor({ initial }: { initial: Calendar }) {
               </label>
 
               {day.kind === "image" && (
-                <label className="field">
-                  {e.imageUrl}
-                  <input id="day-url" maxLength={600} placeholder="https://..." value={day.url ?? ""} onChange={(ev) => patchDay({ url: ev.target.value })} />
-                </label>
+                <>
+                  {day.url && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={day.url} alt="" className="max-h-48 w-full rounded-xl object-cover" />
+                  )}
+                  <label className="btn-ghost inline-flex cursor-pointer items-center gap-2 self-start">
+                    {upload === "busy" ? e.uploading : e.upload}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      disabled={upload === "busy"}
+                      onChange={(ev) => {
+                        void onPickImage(ev.target.files?.[0]);
+                        ev.target.value = "";
+                      }}
+                    />
+                  </label>
+                  {(upload === "failed" || upload === "tooBig") && <p className="text-sm text-red-300">{upload === "tooBig" ? e.uploadTooBig : e.uploadError}</p>}
+                  <label className="field">
+                    {e.imageUrl}
+                    <input id="day-url" maxLength={600} placeholder="https://..." value={day.url ?? ""} onChange={(ev) => patchDay({ url: ev.target.value })} />
+                  </label>
+                </>
               )}
               {day.kind === "video" && (
                 <label className="field">
