@@ -1,9 +1,13 @@
+// Reads the session cookie, so it must render per request.
+export const dynamic = "force-dynamic";
+
 import Link from "next/link";
 import Snow from "@/components/Snow";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { getDict } from "@/i18n";
 import { isLocale } from "@/i18n/locales";
 import { KIND_ICON } from "@/lib/types";
+import { createClient } from "@/lib/supabase/server";
 
 // Scrambled numbers like a paper calendar; a few doors shown open as if it were 8 December.
 const ORDER = [7, 19, 3, 24, 11, 16, 1, 22, 9, 14, 5, 20, 12, 2, 18, 8, 23, 15, 4, 10, 21, 6, 17, 13];
@@ -21,13 +25,22 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   const d = getDict(isLocale(locale) ? locale : "en");
   const h = d.home;
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   return (
     <main className="relative mx-auto max-w-6xl px-4 py-8 sm:py-12">
       <Snow count={40} />
       <header className="relative z-10 mb-8 flex items-center justify-between">
         <span className="display text-xl">Advently</span>
-        <LanguageSwitcher />
+        <div className="flex items-center gap-3 text-sm">
+          <LanguageSwitcher />
+          <Link href={`/${locale}/${user ? "dashboard" : "login"}`} className="btn-ghost">
+            {user ? d.nav.myCalendars : d.nav.login}
+          </Link>
+        </div>
       </header>
 
       <div className="relative z-10 grid items-center gap-10 lg:grid-cols-[1.05fr_1fr]">
@@ -44,10 +57,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </h1>
           <p className="mb-7 max-w-xl text-lg opacity-90">{h.lead}</p>
           <div className="flex flex-wrap items-center gap-3">
-            <Link href={`/${locale}/create`} className="btn">
+            <Link href={`/${locale}/dashboard`} className="btn">
               {h.cta}
             </Link>
-            <Link href={`/${locale}/c?demo=1`} className="btn-ghost">
+            <Link href={`/${locale}/c/demo`} className="btn-ghost">
               {h.example}
             </Link>
           </div>

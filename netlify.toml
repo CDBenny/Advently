@@ -2,5 +2,10 @@
   command = "npm run build"
   publish = ".next"
 
+# Publishable Supabase key: safe to expose, access is governed by row level security.
+[build.environment]
+  NEXT_PUBLIC_SUPABASE_URL = "https://qwmrrksdrxgwtkotazad.supabase.co"
+  NEXT_PUBLIC_SUPABASE_ANON_KEY = "sb_publishable_7XGkysjTLu-SkeqVr2EcHQ_p9VuREje"
+
 [[plugins]]
   package = "@netlify/plugin-nextjs"

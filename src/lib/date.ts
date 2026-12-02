@@ -1,41 +1,55 @@
-export interface Ymd {
-  y: number;
-  m: number; // 1..12
-  d: number;
+// Dates are plain YYYY-MM-DD strings; door n of a calendar opens on
+// start + (n - 1) days, judged in the calendar's own time zone.
+
+export function todayIn(tz: string, now: Date = new Date()): string {
+  try {
+    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
+    const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+    return `${get("year")}-${get("month")}-${get("day")}`;
+  } catch {
+    return now.toISOString().slice(0, 10);
+  }
 }
 
-const TZ = "Europe/Bucharest";
-
-export function todayInBucharest(now: Date = new Date()): Ymd {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: TZ,
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-  }).formatToParts(now);
-  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
-  return { y: get("year"), m: get("month"), d: get("day") };
+export function browserTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Bucharest";
+  } catch {
+    return "Europe/Bucharest";
+  }
 }
 
-export function parseYmd(s: string): Ymd | null {
-  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  return m ? { y: +m[1], m: +m[2], d: +m[3] } : null;
+export function isYmd(s: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(s);
 }
 
-export function formatYmd(t: Ymd): string {
-  return `${t.y}-${String(t.m).padStart(2, "0")}-${String(t.d).padStart(2, "0")}`;
+function toUtcMs(ymd: string): number {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return Date.UTC(y, m - 1, d);
 }
 
-// Door `day` of calendar `year` opens on December `day` of that year
-// and stays open afterwards.
-export function canOpen(day: number, year: number, today: Ymd): boolean {
-  if (today.y > year) return true;
-  if (today.y < year) return false;
-  return today.m === 12 && today.d >= day;
+// Whole days from a to b (negative when b is before a).
+export function daysBetween(a: string, b: string): number {
+  return Math.round((toUtcMs(b) - toUtcMs(a)) / 86400000);
 }
 
-export function daysUntilDecember(year: number, today: Ymd): number {
-  const a = Date.UTC(today.y, today.m - 1, today.d);
-  const b = Date.UTC(year, 11, 1);
-  return Math.max(0, Math.round((b - a) / 86400000));
+export function addDays(ymd: string, n: number): string {
+  return new Date(toUtcMs(ymd) + n * 86400000).toISOString().slice(0, 10);
+}
+
+export function canOpen(day: number, start: string, today: string): boolean {
+  return daysBetween(start, today) >= day - 1;
+}
+
+// Days until the first door opens; 0 once it has.
+export function daysUntilStart(start: string, today: string): number {
+  return Math.max(0, daysBetween(today, start));
+}
+
+// Default start for a new calendar: 1 December of this year if it is still
+// ahead, otherwise today (the gift can start any day).
+export function defaultStart(today: string): string {
+  const y = Number(today.slice(0, 4));
+  const dec1 = `${y}-12-01`;
+  return today <= dec1 ? dec1 : today;
 }

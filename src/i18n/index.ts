@@ -27,9 +27,10 @@ export function plural(locale: Locale, n: number, forms: PluralForms): string {
   return fill(t, { n });
 }
 
-// "7 decembrie" / "December 7" / "7. Dezember" for door n of the given year.
-export function decemberDate(locale: Locale, year: number, day: number): string {
-  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" }).format(new Date(year, 11, day));
+// "7 decembrie" / "December 7" / "7. Dezember" for a YYYY-MM-DD date.
+export function formatDate(locale: Locale, ymd: string): string {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" }).format(new Date(Date.UTC(y, m - 1, d, 12)));
 }
 
 export type { Dict };

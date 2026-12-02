@@ -3,14 +3,14 @@
 import { createContext, useContext } from "react";
 import type { Dict } from "./ro";
 import type { Locale } from "./locales";
-import { decemberDate, fill, plural } from "./index";
+import { fill, formatDate, plural } from "./index";
 
 interface I18n {
   locale: Locale;
   d: Dict;
   fill: typeof fill;
   plural: (n: number, forms: { one: string; few: string; other: string }) => string;
-  decDate: (year: number, day: number) => string;
+  fmtDate: (ymd: string) => string;
 }
 
 const Ctx = createContext<I18n | null>(null);
@@ -21,7 +21,7 @@ export function I18nProvider({ locale, dict, children }: { locale: Locale; dict:
     d: dict,
     fill,
     plural: (n, forms) => plural(locale, n, forms),
-    decDate: (year, day) => decemberDate(locale, year, day),
+    fmtDate: (ymd) => formatDate(locale, ymd),
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

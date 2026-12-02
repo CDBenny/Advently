@@ -10,8 +10,8 @@ function youtubeId(url: string): string | null {
   return m ? m[1] : null;
 }
 
-export default function DayModal({ day, year, onClose }: { day: Day; year: number; onClose: () => void }) {
-  const { d, decDate } = useI18n();
+export default function DayModal({ day, date, onClose }: { day: Day; date: string; onClose: () => void }) {
+  const { d, fmtDate } = useI18n();
   const m = d.modal;
 
   useEffect(() => {
@@ -32,7 +32,7 @@ export default function DayModal({ day, year, onClose }: { day: Day; year: numbe
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-center justify-between">
-          <span className="text-sm uppercase tracking-widest opacity-60">{decDate(year, day.n)}</span>
+          <span className="text-sm uppercase tracking-widest opacity-60">{fmtDate(date)}</span>
           <button onClick={onClose} className="btn-ghost" aria-label={m.close}>
             ✕
           </button>

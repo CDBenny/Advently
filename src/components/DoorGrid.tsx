@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { useI18n } from "@/i18n/context";
-import type { Calendar } from "@/lib/types";
-import { KIND_ICON } from "@/lib/types";
-import { canOpen, type Ymd } from "@/lib/date";
+import { isLocked, KIND_ICON, type PublicCalendar } from "@/lib/types";
+import { addDays } from "@/lib/date";
 
 // Classic advent calendars scramble the numbers; keep the order fixed so the
 // grid looks the same on every visit.
@@ -16,20 +15,22 @@ const CONFETTI: [number, number][] = [
 ];
 
 interface Props {
-  calendar: Calendar;
-  today: Ymd;
+  calendar: PublicCalendar;
   opened: Set<number>;
   onOpen: (n: number) => void;
 }
 
-export default function DoorGrid({ calendar, today, opened, onOpen }: Props) {
-  const { d, fill, decDate } = useI18n();
+// Which doors are unlocked is decided by the server: a locked door arrives
+// without any content, so there is nothing to peek at.
+export default function DoorGrid({ calendar, opened, onOpen }: Props) {
+  const { d, fill, fmtDate } = useI18n();
   const [shaking, setShaking] = useState<number | null>(null);
   const [hint, setHint] = useState<string | null>(null);
   const [justOpened, setJustOpened] = useState<number | null>(null);
 
   function click(n: number) {
-    if (canOpen(n, calendar.year, today)) {
+    const day = calendar.days[n - 1];
+    if (!isLocked(day)) {
       if (!opened.has(n)) {
         setJustOpened(n);
         setTimeout(() => setJustOpened(null), 1600);
@@ -38,7 +39,7 @@ export default function DoorGrid({ calendar, today, opened, onOpen }: Props) {
       return;
     }
     setShaking(n);
-    setHint(fill(d.door.hint, { n, date: decDate(calendar.year, n) }));
+    setHint(fill(d.door.hint, { n, date: fmtDate(addDays(calendar.start, n - 1)) }));
     setTimeout(() => setShaking(null), 500);
     setTimeout(() => setHint(null), 2200);
   }
@@ -48,8 +49,8 @@ export default function DoorGrid({ calendar, today, opened, onOpen }: Props) {
       <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-3">
         {ORDER.map((n) => {
           const day = calendar.days[n - 1];
-          const isOpen = opened.has(n);
-          const unlocked = canOpen(n, calendar.year, today);
+          const unlocked = !isLocked(day);
+          const isOpen = unlocked && opened.has(n);
           return (
             <button
               key={n}
@@ -67,8 +68,12 @@ export default function DoorGrid({ calendar, today, opened, onOpen }: Props) {
                 </span>
               )}
               <span className="door-back">
-                <span className="text-2xl sm:text-3xl">{KIND_ICON[day.kind]}</span>
-                {day.title && <span className="door-back-title">{day.title}</span>}
+                {unlocked && (
+                  <>
+                    <span className="text-2xl sm:text-3xl">{KIND_ICON[day.kind]}</span>
+                    {day.title && <span className="door-back-title">{day.title}</span>}
+                  </>
+                )}
               </span>
               <span className={`door-front ${unlocked ? "" : "door-locked"}`}>
                 <span className="door-num">{n}</span>
